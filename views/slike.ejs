@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <!-- SEO meta tag: opis stranice za tražilice -->
+  <meta name="description" content="CineBase galerija slika – dinamički generirana galerija pomoću EJS-a.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineBase – Galerija slika</title>
+  <!-- CSS putanje počinju s / jer Express servira public/ kao root -->
+  <link rel="stylesheet" href="/style/style.css">
+  <link rel="stylesheet" href="/style/style_slike.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🎬</span>
+        <span class="logo-text">Cine<strong>Base</strong></span>
+      </div>
+      <div class="nav-toggle-wrapper">
+        <label for="nav-toggle" class="nav-toggle-btn" aria-label="Otvori navigaciju">&#9776; Menu</label>
+      </div>
+    </div>
+    <input type="checkbox" id="nav-toggle" class="nav-checkbox" aria-hidden="true">
+    <nav class="primary-nav" aria-label="Primarna navigacija">
+      <ul>
+        <li><a href="/">Početna</a></li>
+        <li><a href="/grafikon.html">Grafikoni</a></li>
+        <li><a href="/slike" class="active">Galerija</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main class="site-main">
+
+    <!-- Galerija slika - dinamički generirana EJS forEach petljom -->
+    <section class="galerija" id="galerija" aria-label="Galerija filmskih slika">
+      <h1>Galerija slika</h1>
+
+      <%/* EJS petlja: za svaku sliku iz niza 'images' generira figure element.
+           Niz 'images' dolazi iz server.js — tamo se čita sadržaj mape public/images/
+           i filtriraju samo slikovne datoteke. */%>
+      <% images.forEach(image => { %>
+        <figure class="galerija_slika">
+          <%/* href="#lightbox-N" aktivira CSS :target lightbox za tu sliku */%>
+          <a class="image-popup-vertical-fit" href="#<%= image.id %>" title="<%= image.title %>">
+            <img src="<%= image.url %>" alt="<%= image.title %>" loading="lazy">
+          </a>
+          <figcaption><%= image.title %></figcaption>
+        </figure>
+      <% }); %>
+
+    </section>
+
+    <!-- =====================================================
+         CSS-ONLY LIGHTBOX — dinamički generiran EJS petljom
+         Tehnika: :target pseudo-klasa.
+         Klik na sliku mijenja URL fragment (#lightbox-N),
+         :target se aktivira → lightbox postaje vidljiv.
+         Klik na X ili pozadinu vraća na #galerija → zatvara se.
+         ===================================================== -->
+    <% images.forEach(image => { %>
+      <div id="<%= image.id %>" class="lightbox">
+        <a href="#galerija" class="lightbox-backdrop"></a>
+        <div class="lightbox-content">
+          <a href="#galerija" class="lightbox-close" aria-label="Zatvori">&times;</a>
+          <%/* Ista slika prikazana u lightboxu u punoj veličini */%>
+          <img src="<%= image.url %>" alt="<%= image.title %>" class="lightbox-img" loading="lazy">
+        </div>
+      </div>
+    <% }); %>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-logo">🎬 Cine<strong>Base</strong></p>
+      <nav aria-label="Footer navigacija">
+        <a href="/">Početna</a>
+        <a href="/grafikon.html">Grafikoni</a>
+        <a href="/slike">Galerija</a>
+      </nav>
+      <p class="footer-copy">&copy; 2025 CineBase — Web programiranje, LV2</p>
+    </div>
+  </footer>
+
+</body>
+</html>

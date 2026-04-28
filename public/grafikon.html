@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <!-- SEO meta tag: opisuje stranicu grafikona za tražilice -->
+  <meta name="description" content="Vizualizacija podataka o Netflix filmovima – histogram žanrova i pie chart, CSS-only.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineBase – Grafikoni</title>
+  <link rel="stylesheet" href="/style/style.css">
+  <link rel="stylesheet" href="/style/style_grafikon.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🎬</span>
+        <span class="logo-text">Cine<strong>Base</strong></span>
+      </div>
+      <div class="nav-toggle-wrapper">
+        <label for="nav-toggle" class="nav-toggle-btn" aria-label="Otvori navigaciju">&#9776; Menu</label>
+      </div>
+    </div>
+    <input type="checkbox" id="nav-toggle" class="nav-checkbox" aria-hidden="true">
+    <nav class="primary-nav" aria-label="Primarna navigacija">
+      <ul>
+        <li><a href="index.html">Početna</a></li>
+        <li><a href="grafikon.html" class="active">Grafikoni</a></li>
+        <li><a href="/slike">Galerija</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main class="site-main">
+
+    <section class="hero-section" aria-labelledby="charts-heading">
+      <h1 id="charts-heading">Vizualizacija filmova</h1>
+      <p class="hero-subtitle">Distribucija žanrova iz Netflix baze — 19 filmova.</p>
+    </section>
+
+    <!-- =====================================================
+         HISTOGRAM – prikazuje se samo na ekranima > 700px
+         Stupci rastu animacijom, visina = % od max (5 filmova)
+         ===================================================== -->
+    <section class="chart-section chart-histogram" aria-labelledby="histogram-heading">
+      <h2 id="histogram-heading">Žanrovi – Histogram</h2>
+      <p class="chart-desc">Broj filmova po žanru (ukupno 19 filmova).</p>
+
+      <div class="chart-area">
+
+        <!-- Y-os oznake (0–5) -->
+        <div class="y-axis" aria-hidden="true">
+          <span>5</span>
+          <span>4</span>
+          <span>3</span>
+          <span>2</span>
+          <span>1</span>
+          <span>0</span>
+        </div>
+
+        <!-- Stupci histograma
+             --h: visina kao % od maksimuma (5 filmova = 100%)
+             --c: boja stupca -->
+        <div class="bars" role="img" aria-label="Histogram žanrova filmova">
+
+          <!-- Comedies: 5 filmova = 100% -->
+          <div class="bar-item">
+            <div class="bar-fill" style="--h: 100%; --c: #c9a84c;">
+              <span class="bar-val">5</span>
+            </div>
+            <span class="bar-label">Comedies</span>
+          </div>
+
+          <!-- Dramas: 4 filma = 80% -->
+          <div class="bar-item">
+            <div class="bar-fill" style="--h: 80%; --c: #e4c87a;">
+              <span class="bar-val">4</span>
+            </div>
+            <span class="bar-label">Dramas</span>
+          </div>
+
+          <!-- Children & Family: 3 filma = 60% -->
+          <div class="bar-item">
+            <div class="bar-fill" style="--h: 60%; --c: #27ae60;">
+              <span class="bar-val">3</span>
+            </div>
+            <span class="bar-label">Children</span>
+          </div>
+
+          <!-- Action & Adventure: 2 filma = 40% -->
+          <div class="bar-item">
+            <div class="bar-fill" style="--h: 40%; --c: #2980b9;">
+              <span class="bar-val">2</span>
+            </div>
+            <span class="bar-label">Action</span>
+          </div>
+
+          <!-- Documentaries: 2 filma = 40% -->
+          <div class="bar-item">
+            <div class="bar-fill" style="--h: 40%; --c: #8e44ad;">
+              <span class="bar-val">2</span>
+            </div>
+            <span class="bar-label">Docs</span>
+          </div>
+
+          <!-- Thrillers: 2 filma = 40% -->
+          <div class="bar-item">
+            <div class="bar-fill" style="--h: 40%; --c: #d35400;">
+              <span class="bar-val">2</span>
+            </div>
+            <span class="bar-label">Thrillers</span>
+          </div>
+
+          <!-- Horror: 1 film = 20% -->
+          <div class="bar-item">
+            <div class="bar-fill" style="--h: 20%; --c: #e74c3c;">
+              <span class="bar-val">1</span>
+            </div>
+            <span class="bar-label">Horror</span>
+          </div>
+
+        </div><!-- /.bars -->
+      </div><!-- /.chart-area -->
+    </section>
+
+    <!-- =====================================================
+         PIE CHART – prikazuje se samo na ekranima <= 700px
+         CSS conic-gradient tehnika, jedan <div> element.
+         Stupnjevi izračunati iz postotaka:
+           Comedies  26.3% → 0   – 95deg
+           Dramas    21.1% → 95  – 171deg
+           Children  15.8% → 171 – 228deg
+           Action    10.5% → 228 – 266deg
+           Docs      10.5% → 266 – 304deg
+           Thrillers 10.5% → 304 – 342deg
+           Horror     5.3% → 342 – 360deg
+         ===================================================== -->
+    <section class="chart-section chart-pie" aria-labelledby="pie-heading">
+      <h2 id="pie-heading">Žanrovi – Pie Chart</h2>
+      <p class="chart-desc">Distribucija žanrova kao postotak od 19 filmova.</p>
+
+      <div class="pie-wrapper" role="img" aria-label="Pie chart distribucije žanrova">
+        <div class="pie"></div>
+
+        <!-- Legenda -->
+        <ul class="pie-legend">
+          <li><span class="swatch" style="background:#c9a84c;"></span>Comedies (26%)</li>
+          <li><span class="swatch" style="background:#e4c87a;"></span>Dramas (21%)</li>
+          <li><span class="swatch" style="background:#27ae60;"></span>Children &amp; Family (16%)</li>
+          <li><span class="swatch" style="background:#2980b9;"></span>Action &amp; Adventure (11%)</li>
+          <li><span class="swatch" style="background:#8e44ad;"></span>Documentaries (11%)</li>
+          <li><span class="swatch" style="background:#d35400;"></span>Thrillers (11%)</li>
+          <li><span class="swatch" style="background:#e74c3c;"></span>Horror (5%)</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-logo">🎬 Cine<strong>Base</strong></p>
+      <nav aria-label="Footer navigacija">
+        <a href="index.html">Početna</a>
+        <a href="grafikon.html">Grafikoni</a>
+        <a href="/slike">Galerija</a>
+      </nav>
+      <p class="footer-copy">&copy; 2025 CineBase — Web programiranje, LV1</p>
+    </div>
+  </footer>
+
+</body>
+</html>

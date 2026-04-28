@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <!-- SEO meta tag: opisuje sadržaj stranice za tražilice -->
+  <meta name="description" content="Filmska baza podataka - pregled Netflix filmova s žanrovima i osnovnim informacijama.">
+  <!-- Viewport meta tag: osigurava ispravno skaliranje na mobilnim uređajima -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Open Graph meta tag: poboljšava prikaz pri dijeljenju na društvenim mrežama -->
+  <meta property="og:title" content="CineBase – Filmska baza">
+  <meta property="og:description" content="Netflix filmovi, žanrovi i ratinzi na jednom mjestu.">
+  <title>CineBase – Filmska baza</title>
+  <link rel="stylesheet" href="/style/style.css">
+  <!-- Google Fonts: Playfair Display za naslove, Lato za tijelo teksta -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🎬</span>
+        <span class="logo-text">Cine<strong>Base</strong></span>
+      </div>
+      <!-- Hamburger gumb – CSS-only, kontroliran checkboxom ispod -->
+      <div class="nav-toggle-wrapper">
+        <label for="nav-toggle" class="nav-toggle-btn" aria-label="Otvori navigaciju">&#9776; Menu</label>
+      </div>
+    </div>
+
+    <!-- Skrivena checkbox – kontrolira prikaz navigacije bez JS -->
+    <input type="checkbox" id="nav-toggle" class="nav-checkbox" aria-hidden="true">
+
+    <nav class="primary-nav" aria-label="Primarna navigacija">
+      <ul>
+        <li><a href="index.html" class="active">Početna</a></li>
+        <li><a href="grafikon.html">Grafikoni</a></li>
+        <li><a href="/slike">Galerija</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main class="site-main">
+
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Popis Filmova</h1>
+      <p class="hero-subtitle">Odabrani naslovi iz Netflix baze — žanrovi, trajanje i content rating.</p>
+    </section>
+
+    <!-- CSS Grid: article (tablica) lijevo, aside desno
+         Na desktopu aside je sticky i ostaje fiksiran dok se tablica scrolla
+         Na mobilnom aside ide ispod tablice -->
+    <div class="content-grid">
+
+      <article class="table-article" aria-labelledby="table-heading">
+        <h2 id="table-heading">Baza filmova</h2>
+
+        <section class="tools-panel" aria-label="Filtriranje i prikazivanje">
+          <div class="tools-card">
+            <h3>Filter</h3>
+            <div class="controls-grid">
+              <label for="filter-title">Pretraži naslov/režisera</label>
+              <input id="filter-title" type="text" placeholder="npr. Nolan">
+
+              <label for="filter-genre">Žanr</label>
+              <select id="filter-genre">
+                <option value="">Svi žanrovi</option>
+              </select>
+
+              <label for="filter-year-from">Godina od</label>
+              <input id="filter-year-from" type="number" min="1900" max="2100" placeholder="1990">
+
+              <label for="filter-year-to">Godina do</label>
+              <input id="filter-year-to" type="number" min="1900" max="2100" placeholder="2025">
+
+              <label for="filter-min-rating">Minimalna ocjena</label>
+              <input id="filter-min-rating" type="number" min="0" max="10" step="0.1" placeholder="8.5">
+            </div>
+            <div class="controls-actions">
+              <label for="sort-by">Sortiranje</label>
+              <select id="sort-by">
+                <option value="id">ID</option>
+                <option value="naslov">Naslov</option>
+                <option value="godina">Godina</option>
+                <option value="trajanjeMin">Trajanje</option>
+                <option value="ocjena">Ocjena</option>
+              </select>
+              <button id="sort-direction" type="button" class="action-btn">Uzlazno</button>
+              <button id="reset-filters" type="button" class="action-btn action-btn--muted">Reset filtera</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Wrapper omogućuje horizontalni scroll na mobilnom -->
+        <div class="table-wrapper" role="region" aria-label="Tablica filmova" tabindex="0">
+          <table class="movies-table">
+            <caption id="movies-caption">Popis filmova iz CSV baze</caption>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Naslov</th>
+                <th scope="col">Godina</th>
+                <th scope="col">Žanr</th>
+                <th scope="col">Trajanje</th>
+                <th scope="col">Država</th>
+                <th scope="col">Ocjena</th>
+                <th scope="col">Akcije</th>
+              </tr>
+            </thead>
+            <tbody id="movies-tbody">
+              <tr>
+                <td colspan="8">Učitavanje podataka...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-banner" aria-live="polite">
+          <span>ℹ️</span>
+          Ukupno prikazano: <strong id="movies-count">0 filmova</strong>. Posjetite <a href="grafikon.html">Grafikone</a> za vizualni prikaz.
+        </div>
+      </article>
+
+      <!-- ASIDE – sticky na desktopu, ispod tablice na mobilnom
+           position: sticky u CSS-u drži aside fiksiranim dok se
+           ostatak stranice scrolla -->
+      <aside class="movie-aside" aria-label="Košarica za vikend maraton">
+        <h3>Watchlista</h3>
+        <p class="watchlist-note">
+          Iz rezultata odaberi filmove klikom na <strong>Dodaj u košaricu</strong>.
+        </p>
+        <button id="toggle-watchlist" type="button" class="action-btn action-btn--muted">Prikaži košaricu</button>
+
+        <div id="watchlist-panel" class="watchlist-panel" hidden>
+          <ul id="watchlist-items" class="watchlist-items">
+            <li class="watchlist-empty">Košarica je prazna.</li>
+          </ul>
+          <div class="watchlist-footer">
+            <span>U košarici: <strong id="watchlist-count">0</strong></span>
+            <button id="confirm-watchlist" type="button" class="action-btn" disabled>Potvrdi posudbu</button>
+          </div>
+          <p id="watchlist-message" class="watchlist-message" aria-live="polite"></p>
+        </div>
+
+        <h3>Brzi pregled</h3>
+        <div class="aside-stats">
+          <div class="stat-item">
+            <span id="stat-movies" class="stat-number">0</span>
+            <span class="stat-label">Filmova</span>
+          </div>
+          <div class="stat-item">
+            <span id="stat-genres" class="stat-number">0</span>
+            <span class="stat-label">Žanrova</span>
+          </div>
+          <div class="stat-item">
+            <span id="stat-oldest" class="stat-number">-</span>
+            <span class="stat-label">Najstariji</span>
+          </div>
+        </div>
+      </aside>
+
+    </div><!-- /.content-grid -->
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-logo">🎬 Cine<strong>Base</strong></p>
+      <nav aria-label="Footer navigacija">
+        <a href="index.html">Početna</a>
+        <a href="grafikon.html">Grafikoni</a>
+        <a href="/slike">Galerija</a>
+      </nav>
+      <p class="footer-copy">&copy; 2025 CineBase — Web programiranje, LV1</p>
+    </div>
+  </footer>
+
+  <script>
+    const tbody = document.getElementById('movies-tbody');
+    const countElement = document.getElementById('movies-count');
+    const captionElement = document.getElementById('movies-caption');
+    const statMoviesElement = document.getElementById('stat-movies');
+    const statGenresElement = document.getElementById('stat-genres');
+    const statOldestElement = document.getElementById('stat-oldest');
+    const filterTitleElement = document.getElementById('filter-title');
+    const filterGenreElement = document.getElementById('filter-genre');
+    const filterYearFromElement = document.getElementById('filter-year-from');
+    const filterYearToElement = document.getElementById('filter-year-to');
+    const filterMinRatingElement = document.getElementById('filter-min-rating');
+    const sortByElement = document.getElementById('sort-by');
+    const sortDirectionElement = document.getElementById('sort-direction');
+    const resetFiltersElement = document.getElementById('reset-filters');
+    const toggleWatchlistElement = document.getElementById('toggle-watchlist');
+    const watchlistPanelElement = document.getElementById('watchlist-panel');
+    const watchlistItemsElement = document.getElementById('watchlist-items');
+    const watchlistCountElement = document.getElementById('watchlist-count');
+    const confirmWatchlistElement = document.getElementById('confirm-watchlist');
+    const watchlistMessageElement = document.getElementById('watchlist-message');
+
+    let allMovies = [];
+    const watchlist = [];
+    const watchlistIds = new Set();
+    const state = {
+      search: '',
+      genre: '',
+      yearFrom: null,
+      yearTo: null,
+      minRating: null,
+      sortBy: 'id',
+      sortDirection: 'asc'
+    };
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function getRatingClass(ocjena) {
+      if (ocjena >= 9) return 'top';
+      if (ocjena >= 8.8) return 'high';
+      if (ocjena >= 8.5) return 'mid';
+      return 'low';
+    }
+
+    function normalizeMovie(movie, fallbackId) {
+      const parsedId = Number(movie.id);
+      const parsedOcjena = Number(movie.ocjena);
+
+      return {
+        id: Number.isFinite(parsedId) && parsedId > 0 ? parsedId : fallbackId,
+        naslov: String(movie.naslov || '').trim() || 'Bez naslova',
+        zanr: String(movie.zanr || '').trim() || 'Nepoznato',
+        godina: Number(movie.godina) || null,
+        trajanjeMin: Number(movie.trajanjeMin) || null,
+        ocjena: Number.isFinite(parsedOcjena) ? parsedOcjena : null,
+        reziser: String(movie.reziser || '').trim() || 'Nepoznato',
+        zemljaPorijekla: String(movie.zemljaPorijekla || '').trim() || 'N/A'
+      };
+    }
+
+    function getMovieGenres(movie) {
+      return String(movie.zanr || '')
+        .split(',')
+        .map(genre => genre.trim())
+        .filter(Boolean);
+    }
+
+    function updateGenreFilterOptions() {
+      const currentValue = filterGenreElement.value;
+      const genres = [...new Set(allMovies.flatMap(getMovieGenres))]
+        .sort((a, b) => a.localeCompare(b, 'hr', { sensitivity: 'base' }));
+
+      filterGenreElement.innerHTML = '<option value="">Svi žanrovi</option>' +
+        genres.map(genre => `<option value="${escapeHtml(genre)}">${escapeHtml(genre)}</option>`).join('');
+
+      if (genres.includes(currentValue)) {
+        filterGenreElement.value = currentValue;
+      }
+    }
+
+    function updateSummary(visibleMovies) {
+      const total = allMovies.length;
+      const shown = visibleMovies.length;
+
+      countElement.textContent = `${shown} / ${total} filmova`;
+      captionElement.textContent = `Prikazano ${shown} od ${total} filmova`;
+      statMoviesElement.textContent = String(shown);
+
+      const uniqueGenres = new Set(visibleMovies.flatMap(getMovieGenres));
+      statGenresElement.textContent = String(uniqueGenres.size);
+
+      const years = visibleMovies
+        .map(movie => Number(movie.godina))
+        .filter(year => Number.isFinite(year));
+      statOldestElement.textContent = years.length > 0 ? String(Math.min(...years)) : '-';
+    }
+
+    function renderMovies(movies) {
+      if (!Array.isArray(movies) || movies.length === 0) {
+        const emptyMessage = allMovies.length === 0
+          ? 'Nema dostupnih podataka za prikaz.'
+          : 'Nema rezultata za odabrane filtre.';
+
+        tbody.innerHTML = `<tr><td colspan="8">${emptyMessage}</td></tr>`;
+        updateSummary([]);
+        return;
+      }
+
+      tbody.innerHTML = movies.map(movie => {
+        const ratingClass = Number.isFinite(movie.ocjena) ? getRatingClass(movie.ocjena) : '';
+        const formattedOcjena = Number.isFinite(movie.ocjena) ? movie.ocjena.toFixed(1) : '-';
+        const inWatchlist = watchlistIds.has(movie.id);
+
+        return `
+          <tr>
+            <td>${movie.id}</td>
+            <td>${escapeHtml(movie.naslov)}</td>
+            <td>${movie.godina ?? '-'}</td>
+            <td>${escapeHtml(movie.zanr)}</td>
+            <td>${movie.trajanjeMin ? `${movie.trajanjeMin} min` : '-'}</td>
+            <td>${escapeHtml(movie.zemljaPorijekla)}</td>
+            <td class="rating ${ratingClass}">${formattedOcjena}</td>
+            <td class="actions-cell">
+              <button type="button" class="row-btn row-btn--add" data-action="add-to-cart" data-id="${movie.id}" ${inWatchlist ? 'disabled' : ''}>
+                ${inWatchlist ? 'Dodano' : 'Dodaj u košaricu'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      updateSummary(movies);
+    }
+
+    function compareByField(a, b, field, direction) {
+      const multiplier = direction === 'asc' ? 1 : -1;
+      const aValue = a[field];
+      const bValue = b[field];
+      const bothNumbers = Number.isFinite(aValue) && Number.isFinite(bValue);
+
+      if (bothNumbers) {
+        return (aValue - bValue) * multiplier;
+      }
+
+      return String(aValue ?? '')
+        .localeCompare(String(bValue ?? ''), 'hr', { sensitivity: 'base' }) * multiplier;
+    }
+
+    function applyFiltersAndSort() {
+      const filteredMovies = allMovies
+        .filter(movie => {
+          const matchesSearch = state.search.length === 0 ||
+            movie.naslov.toLowerCase().includes(state.search) ||
+            movie.reziser.toLowerCase().includes(state.search);
+
+          const matchesGenre = state.genre.length === 0 ||
+            getMovieGenres(movie).some(genre => genre.toLowerCase() === state.genre);
+
+          const matchesYearFrom = !Number.isFinite(state.yearFrom) ||
+            (Number.isFinite(movie.godina) && movie.godina >= state.yearFrom);
+
+          const matchesYearTo = !Number.isFinite(state.yearTo) ||
+            (Number.isFinite(movie.godina) && movie.godina <= state.yearTo);
+
+          const matchesRating = !Number.isFinite(state.minRating) ||
+            (Number.isFinite(movie.ocjena) && movie.ocjena >= state.minRating);
+
+          return matchesSearch && matchesGenre && matchesYearFrom && matchesYearTo && matchesRating;
+        })
+        .sort((a, b) => compareByField(a, b, state.sortBy, state.sortDirection));
+
+      renderMovies(filteredMovies);
+    }
+
+    function renderWatchlist() {
+      if (watchlist.length === 0) {
+        watchlistItemsElement.innerHTML = '<li class="watchlist-empty">Košarica je prazna.</li>';
+      } else {
+        watchlistItemsElement.innerHTML = watchlist.map(movie => `
+          <li class="watchlist-item">
+            <div>
+              <strong>${escapeHtml(movie.naslov)}</strong>
+              <small>${movie.godina ?? '-'} · ${escapeHtml(movie.zanr)}</small>
+            </div>
+            <button type="button" class="row-btn row-btn--danger" data-watchlist-action="remove" data-id="${movie.id}">Ukloni</button>
+          </li>
+        `).join('');
+      }
+
+      watchlistCountElement.textContent = String(watchlist.length);
+      confirmWatchlistElement.disabled = watchlist.length === 0;
+    }
+
+    function addToWatchlist(movieId) {
+      if (watchlistIds.has(movieId)) {
+        return;
+      }
+
+      const selectedMovie = allMovies.find(movie => movie.id === movieId);
+      if (!selectedMovie) {
+        return;
+      }
+
+      watchlist.push(selectedMovie);
+      watchlistIds.add(movieId);
+      watchlistMessageElement.textContent = '';
+      renderWatchlist();
+      applyFiltersAndSort();
+    }
+
+    function removeFromWatchlist(movieId) {
+      const index = watchlist.findIndex(movie => movie.id === movieId);
+      if (index === -1) {
+        return;
+      }
+
+      watchlist.splice(index, 1);
+      watchlistIds.delete(movieId);
+      watchlistMessageElement.textContent = '';
+      renderWatchlist();
+      applyFiltersAndSort();
+    }
+
+    function resetFilters() {
+      filterTitleElement.value = '';
+      filterGenreElement.value = '';
+      filterYearFromElement.value = '';
+      filterYearToElement.value = '';
+      filterMinRatingElement.value = '';
+      sortByElement.value = 'id';
+      sortDirectionElement.textContent = 'Uzlazno';
+
+      state.search = '';
+      state.genre = '';
+      state.yearFrom = null;
+      state.yearTo = null;
+      state.minRating = null;
+      state.sortBy = 'id';
+      state.sortDirection = 'asc';
+      applyFiltersAndSort();
+    }
+
+    function registerEvents() {
+      filterTitleElement.addEventListener('input', () => {
+        state.search = filterTitleElement.value.trim().toLowerCase();
+        applyFiltersAndSort();
+      });
+
+      filterGenreElement.addEventListener('change', () => {
+        state.genre = filterGenreElement.value.trim().toLowerCase();
+        applyFiltersAndSort();
+      });
+
+      filterYearFromElement.addEventListener('input', () => {
+        state.yearFrom = Number(filterYearFromElement.value) || null;
+        applyFiltersAndSort();
+      });
+
+      filterYearToElement.addEventListener('input', () => {
+        state.yearTo = Number(filterYearToElement.value) || null;
+        applyFiltersAndSort();
+      });
+
+      filterMinRatingElement.addEventListener('input', () => {
+        state.minRating = Number(filterMinRatingElement.value);
+        if (!Number.isFinite(state.minRating)) state.minRating = null;
+        applyFiltersAndSort();
+      });
+
+      sortByElement.addEventListener('change', () => {
+        state.sortBy = sortByElement.value;
+        applyFiltersAndSort();
+      });
+
+      sortDirectionElement.addEventListener('click', () => {
+        state.sortDirection = state.sortDirection === 'asc' ? 'desc' : 'asc';
+        sortDirectionElement.textContent = state.sortDirection === 'asc' ? 'Uzlazno' : 'Silazno';
+        applyFiltersAndSort();
+      });
+
+      resetFiltersElement.addEventListener('click', resetFilters);
+
+      tbody.addEventListener('click', event => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+
+        const movieId = Number(button.dataset.id);
+        const action = button.dataset.action;
+
+        if (action === 'add-to-cart') {
+          addToWatchlist(movieId);
+        }
+      });
+
+      watchlistItemsElement.addEventListener('click', event => {
+        const button = event.target.closest('button[data-watchlist-action]');
+        if (!button) return;
+
+        if (button.dataset.watchlistAction === 'remove') {
+          removeFromWatchlist(Number(button.dataset.id));
+        }
+      });
+
+      toggleWatchlistElement.addEventListener('click', () => {
+        const isHidden = watchlistPanelElement.hidden;
+        watchlistPanelElement.hidden = !isHidden;
+        toggleWatchlistElement.textContent = isHidden ? 'Sakrij košaricu' : 'Prikaži košaricu';
+      });
+
+      confirmWatchlistElement.addEventListener('click', () => {
+        const total = watchlist.length;
+        if (total === 0) {
+          watchlistMessageElement.textContent = 'Košarica je prazna.';
+          return;
+        }
+
+        watchlistMessageElement.textContent = `Uspješno ste dodali ${total} filma u svoju košaricu za vikend maraton!`;
+      });
+    }
+
+    async function fetchAndRenderMovies() {
+      try {
+        const response = await fetch('/api/movies');
+
+        if (!response.ok) {
+          throw new Error('Greška pri dohvaćanju podataka sa servera.');
+        }
+
+        const movies = await response.json();
+        allMovies = movies.map((movie, index) => normalizeMovie(movie, index + 1));
+
+        updateGenreFilterOptions();
+        renderWatchlist();
+        applyFiltersAndSort();
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="8">Neuspješan dohvat podataka. Provjerite server i pokušajte ponovno.</td></tr>';
+        updateSummary([]);
+      }
+    }
+
+    renderWatchlist();
+    registerEvents();
+    fetchAndRenderMovies();
+  </script>
+
+</body>
+</html>

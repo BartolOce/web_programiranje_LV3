@@ -1,0 +1,17 @@
+{
+  "name": "cinebase",
+  "version": "1.0.0",
+  "description": "CineBase - filmska baza podataka, LV2",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
